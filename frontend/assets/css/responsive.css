@@ -1,0 +1,299 @@
+/* Responsive layout adjustments for the Citizen Service page. */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+}
+
+img,
+video,
+iframe {
+  max-width: 100%;
+}
+
+.main-banner .left-content h2 {
+  font-size: clamp(2.25rem, 5vw, 4.375rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.main-banner .left-content p {
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  line-height: 1.65;
+}
+
+.report-container {
+  width: min(100% - 2rem, 960px);
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.report-container form > div {
+  min-width: 0;
+}
+
+.report-container input:not([type="checkbox"]),
+.report-container textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #c8d2df;
+  border-radius: 0.35rem;
+  font: inherit;
+}
+
+.report-container textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+.report-container input[type="checkbox"] {
+  width: 1.1rem;
+  height: 1.1rem;
+  vertical-align: middle;
+}
+
+.report-container input[type="checkbox"] + label {
+  display: inline;
+  margin: 0 0 0 0.35rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.report-container button,
+.map-search-container button {
+  min-height: 2.75rem;
+  padding: 0.65rem 1rem;
+  border: 0;
+  border-radius: 0.35rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.map-search-container {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.map-search-container input[type="text"] {
+  flex: 1 1 20rem;
+  width: auto;
+  min-width: 0;
+  max-width: 500px;
+  min-height: 2.75rem;
+  margin: 0;
+}
+
+#map {
+  height: clamp(280px, 55vh, 500px);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .header-area,
+  .header-area.background-header {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    height: 76px;
+    min-height: 76px;
+    padding: 0 1rem;
+    background: #fff;
+    text-align: left;
+  }
+
+  .header-area .container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+
+  .header-area .row,
+  .header-area .row > .col-12 {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .header-area .main-nav {
+    position: relative;
+    min-height: 76px;
+    overflow: visible;
+  }
+
+  .header-area .main-nav .logo,
+  .header-area.background-header .main-nav .logo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 76px;
+    margin: 0;
+    line-height: 76px;
+  }
+
+  .header-area .main-nav .logo img {
+    display: inline-block;
+    width: auto;
+    max-width: 150px;
+    max-height: 52px;
+    vertical-align: middle;
+  }
+
+  .header-area .main-nav .menu-trigger,
+  .header-area.background-header .main-nav .menu-trigger {
+    top: 18px;
+    right: 0;
+  }
+
+  .header-area .main-nav .nav,
+  .header-area.background-header .main-nav .nav {
+    position: absolute;
+    top: 76px;
+    right: -1rem;
+    left: -1rem;
+    z-index: 1001;
+    float: none;
+    width: auto;
+    margin: 0 !important;
+    padding: 0.5rem 1rem 0.75rem;
+    background: #fff;
+    box-shadow: 0 0.5rem 1rem rgba(0, 32, 74, 0.16);
+  }
+
+  .header-area .main-nav .nav li {
+    width: 100%;
+    padding: 0 !important;
+    background: #fff;
+  }
+
+  .header-area .main-nav .nav li a {
+    height: auto !important;
+    min-height: 44px;
+    padding: 0.65rem 0.75rem !important;
+    line-height: 1.4 !important;
+    text-align: left;
+    background: #fff !important;
+  }
+
+  .header-area .main-nav .nav li:last-child a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0.4rem 0 0.25rem;
+  }
+
+  .main-banner .left-content h2 {
+    margin-bottom: 1.25rem;
+  }
+
+  .main-banner .left-content p {
+    margin-bottom: 1.5rem;
+  }
+
+  .services {
+    padding-top: 4rem;
+  }
+
+  .services .section-heading p {
+    margin-right: 0;
+    margin-left: 0;
+  }
+
+  .services ul.nacc li.active {
+    padding: 1.25rem;
+  }
+
+  .report-container {
+    width: calc(100% - 2rem);
+  }
+
+  .map-search-container {
+    flex-direction: column;
+  }
+
+  .map-search-container input[type="text"] {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+  }
+
+  .map-search-container button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 576px) and (max-width: 991px) {
+  .main-banner {
+    padding: 150px 0 50px;
+    text-align: left;
+  }
+
+  .main-banner .row > .col-lg-6 {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    max-width: 50%;
+  }
+
+  .main-banner .left-content h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+
+  .main-banner .left-content p {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .main-banner .right-image {
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .main-banner .right-image img {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 575px) {
+  .main-banner {
+    padding: 120px 0 35px;
+  }
+
+  .main-banner .right-image {
+    margin: 1rem auto 0;
+  }
+
+  .main-banner .right-image img {
+    display: block;
+    width: min(72%, 280px);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 420px) {
+  .header-area {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+
+  .header-area .logo {
+    margin-left: 0.5rem;
+  }
+
+  .report-container h3 {
+    font-size: 1.5rem;
+  }
+}
