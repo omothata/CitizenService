@@ -8,6 +8,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
   <meta name="description" content="">
   <meta name="author" content="">
+  <!-- Set these values to the Supabase project URL and public anon key when deploying. -->
+  <meta name="supabase-url" content="">
+  <meta name="supabase-anon-key" content="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@100;300;400;500;700;900&display=swap"
@@ -22,11 +25,72 @@
     src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB38hXYv_9fiaMuyGzVN6qMWYMLitGidYA&libraries=places"></script>
   <script>
     function initialize() {
-      var input = document.getElementById('location');
-      var autocomplete = new google.maps.places.Autocomplete(input);
+      const input = document.getElementById('location');
+      const reportMap = new google.maps.Map(document.getElementById('report-map'), {
+        center: { lat: -29.0, lng: 24.0 },
+        zoom: 5,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: true
+      });
+      const geocoder = new google.maps.Geocoder();
+      let reportMarker = null;
+
+      function updateCoordinates(position) {
+        document.getElementById('latitude').value = position.lat().toString();
+        document.getElementById('longitude').value = position.lng().toString();
+      }
+
+      function reverseGeocode(position) {
+        geocoder.geocode({ location: position }, function (results, status) {
+          if (status === 'OK' && results[0]) input.value = results[0].formatted_address;
+        });
+      }
+
+      function setReportPin(position, title, updateAddress) {
+        reportMap.setCenter(position);
+        if (reportMap.getZoom() < 14) reportMap.setZoom(14);
+        if (!reportMarker) {
+          reportMarker = new google.maps.Marker({
+            position: position,
+            map: reportMap,
+            draggable: true,
+            title: title || 'Incident location'
+          });
+          reportMarker.addListener('dragend', function () {
+            const movedTo = reportMarker.getPosition();
+            updateCoordinates(movedTo);
+            reverseGeocode(movedTo);
+          });
+        } else {
+          reportMarker.setPosition(position);
+          reportMarker.setTitle(title || 'Incident location');
+        }
+        updateCoordinates(position);
+        if (updateAddress) reverseGeocode(position);
+      }
+
+      reportMap.addListener('click', function (event) {
+        setReportPin(event.latLng, 'Pinned incident location', true);
+      });
+
+      const autocomplete = new google.maps.places.Autocomplete(input);
       google.maps.event.addListener(autocomplete, 'place_changed', function () {
         var place = autocomplete.getPlace();
-
+        if (!place.geometry || !place.geometry.location) {
+          document.getElementById('latitude').value = '';
+          document.getElementById('longitude').value = '';
+          return;
+        }
+        setReportPin(place.geometry.location, place.name || place.formatted_address, false);
+      });
+      input.addEventListener('input', function () {
+        document.getElementById('latitude').value = '';
+        document.getElementById('longitude').value = '';
+        if (reportMarker) {
+          reportMarker.setMap(null);
+          reportMarker = null;
+        }
       });
     }
     google.maps.event.addDomListener(window, 'load', initialize);
@@ -118,6 +182,13 @@ https://templatemo.com/tm-570-chain-app-dev
       margin-top: 50px;
     }
 
+    #report-map {
+      height: 320px;
+      width: 100%;
+      margin-top: 12px;
+      border-radius: 8px;
+    }
+
     .map-search-container {
       text-align: center;
       margin-top: 30px;
@@ -185,8 +256,6 @@ https://templatemo.com/tm-570-chain-app-dev
               <li class="scroll-to-section"><a href="#pricing">Find my area</a></li>
               <li class="scroll-to-section"><a href="#newsletter">Contact Us</a></li>
               <li>
-                <div class="gradient-button"><a id="modal_trigger" href="#modal"><i class="fa fa-sign-in-alt"></i> Sign
-                    In Now</a></div>
               </li>
             </ul>
             <a class='menu-trigger'>
@@ -199,94 +268,6 @@ https://templatemo.com/tm-570-chain-app-dev
     </div>
   </header>
   <!-- ***** Header Area End ***** -->
-
-  <div id="modal" class="popupContainer" style="display:none;">
-    <div class="popupHeader">
-      <span class="header_title">Login</span>
-      <span class="modal_close"><i class="fa fa-times"></i></span>
-    </div>
-
-    <section class="popupBody">
-      <!-- Social Login -->
-      <div class="social_login">
-        <div class="">
-          <a href="#" class="social_box fb">
-            <span class="icon"><i class="fab fa-facebook"></i></span>
-            <span class="icon_title">Connect with Facebook</span>
-
-          </a>
-
-          <a href="#" class="social_box google">
-            <span class="icon"><i class="fab fa-google-plus"></i></span>
-            <span class="icon_title">Connect with Google</span>
-          </a>
-        </div>
-
-        <div class="centeredText">
-          <span>Or use your Email address</span>
-        </div>
-
-        <div class="action_btns">
-          <div class="one_half"><a href="#" id="login_form" class="btn">Login</a></div>
-          <div class="one_half last"><a href="#" id="register_form" class="btn">Sign up</a></div>
-        </div>
-      </div>
-
-      <!-- Username & Password Login form -->
-      <div class="user_login">
-        <form>
-          <label>Email / Username</label>
-          <input type="text" />
-          <br />
-
-          <label>Password</label>
-          <input type="password" />
-          <br />
-
-          <div class="checkbox">
-            <input id="remember" type="checkbox" />
-            <label for="remember">Remember me on this computer</label>
-          </div>
-
-          <div class="action_btns">
-            <div class="one_half"><a href="#" class="btn back_btn"><i class="fa fa-angle-double-left"></i> Back</a>
-            </div>
-            <div class="one_half last"><a href="#" class="btn btn_red">Login</a></div>
-          </div>
-        </form>
-
-        <a href="#" class="forgot_password">Forgot password?</a>
-      </div>
-
-      <!-- Register Form -->
-      <div class="user_register">
-        <form>
-          <label>Full Name</label>
-          <input type="text" />
-          <br />
-
-          <label>Email Address</label>
-          <input type="email" />
-          <br />
-
-          <label>Password</label>
-          <input type="password" />
-          <br />
-
-          <div class="checkbox">
-            <input id="send_updates" type="checkbox" />
-            <label for="send_updates">Send me occasional email updates</label>
-          </div>
-
-          <div class="action_btns">
-            <div class="one_half"><a href="#" class="btn back_btn"><i class="fa fa-angle-double-left"></i> Back</a>
-            </div>
-            <div class="one_half last"><a href="#" class="btn btn_red">Register</a></div>
-          </div>
-        </form>
-      </div>
-    </section>
-  </div>
 
   <div class="main-banner wow fadeIn" id="top" data-wow-duration="1s" data-wow-delay="0.5s">
     <div class="container">
@@ -383,44 +364,45 @@ https://templatemo.com/tm-570-chain-app-dev
     
   </div> -->
 
-  <div id="report" class="report-container">
+  <section id="report" class="report-container">
     <h3>Report incident</h3>
-    <form action="/submit_report" method="post">
+    <form id="report-form">
       <div>
-        <label for="location">Location of incident:</label>
-        <input type="text" id="location" name="location" required placeholder="Enter location">
-
-
-
+        <label for="location">Location description (optional):</label>
+        <input type="text" id="location" name="location" placeholder="Search for a place or pin the location on the map">
+        <input type="hidden" id="latitude" name="latitude">
+        <input type="hidden" id="longitude" name="longitude">
+        <small>Click the map to place a pin. Drag the pin to adjust it, or search for a place above.</small>
+        <div id="report-map" role="application" aria-label="Map for choosing the incident location"></div>
       </div>
       <br>
       <div>
         <label for="datetime">Date and Time:</label>
-        <input type="datetime-local" id="datetime" name="datetime" required>
+        <input type="datetime-local" id="datetime" name="observed_at" required>
       </div>
       <br>
       <div>
         <label>Incident Type:</label>
         <br>
-        <input type="checkbox" id="hijacking" name="incident_type" value="Hijacking">
-        <label for="hijacking">Road Issues</label>
+        <input type="checkbox" id="road-issues" name="category" value="road_issues">
+        <label for="road-issues">Road Issues</label>
         <br>
-        <input type="checkbox" id="assault" name="incident_type" value="Assault">
-        <label for="assault">Streetlight & Electrical Faults</label>
+        <input type="checkbox" id="streetlight-electrical-faults" name="category" value="streetlight_electrical_faults">
+        <label for="streetlight-electrical-faults">Streetlight &amp; Electrical Faults</label>
         <br>
-        <input type="checkbox" id="burglary" name="incident_type" value="Burglary">
-        <label for="burglary">Water & Sanitation Problems</label>
+        <input type="checkbox" id="water-sanitation-problems" name="category" value="water_sanitation_problems">
+        <label for="water-sanitation-problems">Water &amp; Sanitation Problems</label>
         <br>
-        <input type="checkbox" id="kidnapping" name="incident_type" value="Kidnapping">
-        <label for="kidnapping">Waste Management</label>
+        <input type="checkbox" id="waste-management" name="category" value="waste_management">
+        <label for="waste-management">Waste Management</label>
         <br>
-        <input type="checkbox" id="drugs" name="incident_type" value="Drug-related Activity">
-        <label for="drugs">Public Facility Maintenance</label>
+        <input type="checkbox" id="public-facility-maintenance" name="category" value="public_facility_maintenance">
+        <label for="public-facility-maintenance">Public Facility Maintenance</label>
         <br>
-        <input type="checkbox" id="mugging" name="incident_type" value="Mugging">
-        <label for="mugging">Environmental Hazards</label>
+        <input type="checkbox" id="environmental-hazards" name="category" value="environmental_hazards">
+        <label for="environmental-hazards">Environmental Hazards</label>
         <br>
-        <input type="checkbox" id="other" name="incident_type" value="Other">
+        <input type="checkbox" id="other" name="category" value="other">
         <label for="other">Other</label>
       </div>
       <br>
@@ -430,13 +412,44 @@ https://templatemo.com/tm-570-chain-app-dev
       </div>
       <br>
       <div>
-        <label for="contact">Contact Information:</label>
-        <input type="text" id="contact" name="contact" required>
+        <label for="contact">Email for status updates (optional):</label>
+        <input type="email" id="contact" name="contact_email" autocomplete="email" maxlength="320">
       </div>
       <br>
-      <button type="submit">Submit Report</button>
+      <button id="report-submit" type="submit">Submit Report</button>
+      <p id="report-message" role="status" aria-live="polite"></p>
     </form>
-  </div>
+
+    <section id="report-confirmation" hidden aria-live="polite">
+      <h4>Report submitted</h4>
+      <p>Save both values below. The claim code is shown only once and is needed to track this report.</p>
+      <p>Reference: <strong id="created-reference"></strong></p>
+      <p>Claim code: <strong id="created-claim-code"></strong></p>
+    </section>
+
+  </section>
+
+  <section id="track-report" class="report-container">
+    <h3>Track a report</h3>
+    <form id="track-form">
+      <label for="track-reference">Reference</label>
+      <input id="track-reference" name="reference" required autocomplete="off" placeholder="CS-…">
+      <label for="track-claim-code">Claim code</label>
+      <input id="track-claim-code" name="claim_code" required autocomplete="off" spellcheck="false">
+      <button id="track-submit" type="submit">Check status</button>
+      <p id="track-message" role="status" aria-live="polite"></p>
+    </form>
+    <div id="tracked-report" hidden aria-live="polite">
+      <h4>Report details</h4>
+      <p>Category: <span id="tracked-category"></span></p>
+      <p>Status: <span id="tracked-status"></span></p>
+      <p>Description: <span id="tracked-description"></span></p>
+      <p>Observed: <span id="tracked-observed"></span></p>
+      <p>Last updated: <span id="tracked-updated"></span></p>
+      <p>Location: <span id="tracked-location"></span></p>
+      <p>Municipality: <span id="tracked-municipality"></span>; Ward: <span id="tracked-ward"></span></p>
+    </div>
+  </section>
 
 
   <!-- Google Map Section -->
@@ -468,8 +481,126 @@ https://templatemo.com/tm-570-chain-app-dev
   <script src="assets/js/owl-carousel.js"></script>
   <script src="assets/js/animation.js"></script>
   <script src="assets/js/imagesloaded.js"></script>
-  <script src="assets/js/popup.js"></script>
   <script src="assets/js/custom.js"></script>
+  <script>
+    (function () {
+      const projectUrl = document.querySelector('meta[name="supabase-url"]').content.trim().replace(/\/$/, '');
+      const anonKey = document.querySelector('meta[name="supabase-anon-key"]').content.trim();
+      const configured = Boolean(projectUrl && anonKey);
+
+      function setMessage(element, message) {
+        element.textContent = message;
+      }
+
+      document.querySelectorAll('input[name="category"]').forEach(function (checkbox) {
+        checkbox.addEventListener('change', function () {
+          if (checkbox.checked) {
+            document.querySelectorAll('input[name="category"]').forEach(function (other) {
+              if (other !== checkbox) other.checked = false;
+            });
+          }
+        });
+      });
+
+      async function callFunction(name, payload) {
+        if (!configured) throw new Error('The report service is not configured yet.');
+        const response = await fetch(projectUrl + '/functions/v1/' + name, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': anonKey,
+            'Authorization': 'Bearer ' + anonKey
+          },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json().catch(function () { return {}; });
+        if (!response.ok) {
+          const messages = {
+            coverage_unverified: 'We cannot verify coverage for this location yet. No report was created.',
+            unsupported_category: 'That report category is not supported.',
+            report_not_found: 'We could not find a report with those credentials.',
+            service_unavailable: 'The report service is temporarily unavailable. Please try again.'
+          };
+          throw new Error(messages[result.error] || 'The request could not be completed. Please check the details and try again.');
+        }
+        return result;
+      }
+
+      document.getElementById('report-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const message = document.getElementById('report-message');
+        const button = document.getElementById('report-submit');
+        const latitude = document.getElementById('latitude').value;
+        const longitude = document.getElementById('longitude').value;
+        if (!document.querySelector('input[name="category"]:checked')) {
+          setMessage(message, 'Choose a report category.');
+          return;
+        }
+        if (!latitude || !longitude) {
+          setMessage(message, 'Select a suggested location before submitting.');
+          return;
+        }
+        const values = new FormData(form);
+        button.disabled = true;
+        setMessage(message, 'Submitting report…');
+        try {
+          const report = await callFunction('report-create', {
+            category: values.get('category'),
+            description: values.get('description').trim(),
+            observed_at: new Date(values.get('observed_at')).toISOString(),
+            latitude: Number(latitude),
+            longitude: Number(longitude),
+            location_text: values.get('location').trim(),
+            contact_email: values.get('contact_email').trim() || null
+          });
+          document.getElementById('created-reference').textContent = report.reference;
+          document.getElementById('created-claim-code').textContent = report.claim_code;
+          document.getElementById('report-confirmation').hidden = false;
+          form.reset();
+          setMessage(message, 'Your report was submitted successfully.');
+        } catch (error) {
+          setMessage(message, error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.getElementById('track-form').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        const values = new FormData(event.currentTarget);
+        const message = document.getElementById('track-message');
+        const button = document.getElementById('track-submit');
+        button.disabled = true;
+        document.getElementById('tracked-report').hidden = true;
+        setMessage(message, 'Looking up report…');
+        try {
+          const report = await callFunction('report-track', {
+            reference: values.get('reference').trim(),
+            claim_code: values.get('claim_code').trim()
+          });
+          document.getElementById('tracked-category').textContent = report.category_label;
+          document.getElementById('tracked-status').textContent = report.status;
+          document.getElementById('tracked-description').textContent = report.description;
+          document.getElementById('tracked-observed').textContent = report.observed_at;
+          document.getElementById('tracked-updated').textContent = report.updated_at;
+          document.getElementById('tracked-location').textContent = report.location.text || (report.location.latitude + ', ' + report.location.longitude);
+          document.getElementById('tracked-municipality').textContent = report.municipality;
+          document.getElementById('tracked-ward').textContent = report.ward;
+          document.getElementById('tracked-report').hidden = false;
+          setMessage(message, '');
+        } catch (error) {
+          setMessage(message, error.message);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      if (!configured) {
+        setMessage(document.getElementById('report-message'), 'The report service is not configured yet.');
+      }
+    })();
+  </script>
 </body>
 
 </html>
